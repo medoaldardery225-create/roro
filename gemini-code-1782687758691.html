@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Love You</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Arial', sans-serif;
+            color: #fff;
+            cursor: pointer;
+            position: relative;
+        }
+
+        /* حاوية النبض الأساسية */
+        .heart-container {
+            position: relative;
+            width: 350px;
+            height: 350px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: beat 0.8s infinite alternate cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        /* تعديل تصميم القلب ليكون مليئاً بالكلام المتكرر */
+        .heart-shape {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            transform: rotate(-45deg);
+            background-color: transparent;
+        }
+
+        /* توليد الكلام الكثير المتكرر داخل شكل القلب */
+        .heart-shape,
+        .heart-shape::before,
+        .heart-shape::after {
+            /* نص "I love you" متكرر بخط صغير وشديد التوهج */
+            background-image: radial-gradient(circle, transparent 20%, #000 20%), 
+                              linear-gradient(to right, rgba(255, 0, 70, 0.15) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255, 0, 70, 0.15) 1px, transparent 1px);
+            background-size: 100% 100%, 45px 15px, 45px 15px;
+            
+            /* لإظهار نصوص حقيقية متكررة كخلفية متوهجة */
+            content: "I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you";
+            font-size: 10px;
+            line-height: 12px;
+            font-weight: bold;
+            color: rgba(255, 20, 80, 0.85);
+            text-shadow: 0 0 5px rgba(255, 20, 80, 0.9), 0 0 10px rgba(255, 20, 80, 0.6);
+            overflow: hidden;
+            letter-spacing: 1px;
+            word-break: break-all;
+        }
+
+        .heart-shape::before,
+        .heart-shape::after {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+        }
+
+        .heart-shape::before {
+            content: "I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you";
+            top: -50px;
+            left: 0;
+        }
+
+        .heart-shape::after {
+            content: "I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you I love you";
+            left: 50px;
+            top: 0;
+        }
+
+        /* النص الأساسي والواضح في المنتصف */
+        .main-text {
+            position: relative;
+            z-index: 10;
+            font-size: 3rem;
+            font-weight: 900;
+            color: #ffffff;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.8), 0 0 30px rgba(255, 0, 70, 1);
+            pointer-events: none;
+            letter-spacing: 2px;
+        }
+
+        /* أنيميشن النبض (Heartbeat) */
+        @keyframes beat {
+            0% { transform: scale(0.95); }
+            100% { transform: scale(1.1); }
+        }
+
+        /* رسالة التنبيه في الأسفل */
+        .click-notice {
+            position: absolute;
+            bottom: 40px;
+            font-size: 0.9rem;
+            opacity: 0.6;
+            transition: opacity 0.5s;
+            z-index: 20;
+            letter-spacing: 1px;
+        }
+
+        #youtube-audio {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="youtube-audio"></div>
+
+    <div class="heart-container">
+        <div class="heart-shape"></div>
+        <div class="main-text">Love you.</div>
+    </div>
+
+    <div class="click-notice" id="notice">اضغط في أي مكان لتشغيل الأغنية والنبض 🎵</div>
+
+    <script src="https://www.youtube.com/iframe_api"></script>
+
+    <script>
+        let player;
+        const startTime = 104; // دقيقة و 44 ثانية
+        const endTime = 125;   // دقيقتين و 5 ثوانٍ
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('youtube-audio', {
+                height: '0',
+                width: '0',
+                videoId: 'hbe3CQamF8k',
+                playerVars: {
+                    'autoplay': 0,
+                    'controls': 0,
+                    'disablekb': 1,
+                    'fs': 0,
+                    'rel': 0,
+                    'modestbranding': 1
+                },
+                events: {
+                    'onStateChange': onPlayerStateChange
+                }
+            });
+        }
+
+        function onPlayerStateChange(event) {
+            if (event.data == YT.PlayerState.PLAYING) {
+                setInterval(() => {
+                    let currentTime = player.getCurrentTime();
+                    if (currentTime >= endTime || currentTime < startTime) {
+                        player.seekTo(startTime);
+                    }
+                }, 500);
+            }
+        }
+
+        document.body.addEventListener('click', () => {
+            if (player && typeof player.playVideo === 'function') {
+                player.seekTo(startTime);
+                player.playVideo();
+                
+                const notice = document.getElementById('notice');
+                notice.style.opacity = '0';
+            }
+        });
+    </script>
+
+</body>
+</html>
